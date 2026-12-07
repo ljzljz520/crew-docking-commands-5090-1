@@ -1,0 +1,18 @@
+{
+  "id": "command-copy.practice-stabilize",
+  "title": "练习场景输入副本：新尾桩不可及 → 补站稳船 → 换位接尾缆",
+  "scenarioId": "practice-stabilize",
+  "description": "从练习场景试出的另一种情况：风向换位后新尾缆桩 R_STERN 超出全体船员可达半径（协作员陈岸在 R_MID 站位）。先在 R_MID 下补横缆 rope-mid-1 抑制漂移与艏摇，再安排陈岸沿右引桥步行到 ST_R_STERN，然后在 R_STERN 接尾缆 rope-stern-2；首缆 rope-bow-1 全程保持系紧。成绩单路径与分数轨迹与标准副本不同。",
+  "tags": ["practice", "alt-situation", "add-stabilizer", "crew-move"],
+  "commands": [
+    { "at": 0.0, "command": { "type": "throttle", "value": 1.0 } },
+    { "at": 7.0, "command": { "type": "brake", "amount": 0.5 } },
+    { "at": 7.6, "command": { "type": "line-order", "slot": "bow", "bollardId": "R_BOW", "crewId": "crew-bow" } },
+    { "at": 9.2, "command": { "type": "line-order", "slot": "stern", "bollardId": "L_STERN", "crewId": "crew-stern" } },
+    { "at": 13.8, "command": { "type": "recovery-choice", "path": "add-stabilizer" } },
+    { "at": 14.0, "command": { "type": "line-order", "slot": "mid", "bollardId": "R_MID", "crewId": "crew-rover" } },
+    { "at": 16.6, "command": { "type": "move-crew", "crewId": "crew-rover", "stationId": "ST_R_STERN" } },
+    { "at": 19.0, "command": { "type": "line-order", "slot": "stern", "bollardId": "R_STERN", "crewId": "crew-rover" } },
+    { "at": 22.0, "command": { "type": "settle", "reason": "practice-copy-check" } }
+  ]
+}

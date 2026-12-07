@@ -1,0 +1,14 @@
+{
+  "id": "command-copy.early-departure",
+  "title": "回归输入副本：先系首缆，再尝试提前离位（必要缆位未齐）",
+  "scenarioId": "early-departure-drill",
+  "description": "覆盖“先系首缆再尝试提前离位”的回归局面：巡航减速对位后仅在 R_BOW 系好首缆 rope-bow-1，尾缆位始终空缺；随后下达高速车令尝试提前离位并结算。靠泊成绩必须由必要缆位状态独立复算为未完成，且与引擎成绩单一致。",
+  "tags": ["regression", "early-departure", "incomplete", "independent-recompute"],
+  "commands": [
+    { "at": 0.0, "command": { "type": "throttle", "value": 1.0 } },
+    { "at": 7.0, "command": { "type": "brake", "amount": 0.5 } },
+    { "at": 7.6, "command": { "type": "line-order", "slot": "bow", "bollardId": "R_BOW", "crewId": "crew-bow" } },
+    { "at": 10.5, "command": { "type": "early-depart", "value": 2.0 } },
+    { "at": 13.5, "command": { "type": "settle", "reason": "early-departure-regression" } }
+  ]
+}

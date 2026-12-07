@@ -1,0 +1,18 @@
+{
+  "id": "command-copy.standard-wind-shift",
+  "title": "标准局面输入副本：首缆系紧 → 尾缆脱落 → 松缆重靠",
+  "scenarioId": "dual-bollard-ferry-wind-shift",
+  "description": "验收规定局面的输入副本：巡航减速对位后先系首缆（R_BOW，老周），再系尾缆（L_STERN，小江）；t=12 风向改变并触发“首缆系紧后尾缆脱落”；陈岸在新尾桩 R_STERN 可达，按可达位置选择松缆重靠：暂松 rope-bow-1、在 R_STERN 重接尾缆 rope-stern-2、绞紧首缆，最后核对所有必要缆位结算。",
+  "tags": ["main", "wind-shift", "bow-kept", "stern-fall", "slack-reberth"],
+  "commands": [
+    { "at": 0.0, "command": { "type": "throttle", "value": 1.0 } },
+    { "at": 7.0, "command": { "type": "brake", "amount": 0.5 } },
+    { "at": 7.6, "command": { "type": "line-order", "slot": "bow", "bollardId": "R_BOW", "crewId": "crew-bow" } },
+    { "at": 9.2, "command": { "type": "line-order", "slot": "stern", "bollardId": "L_STERN", "crewId": "crew-stern" } },
+    { "at": 12.8, "command": { "type": "recovery-choice", "path": "slack-reberth" } },
+    { "at": 13.0, "command": { "type": "slack-line", "ropeId": "rope-bow-1" } },
+    { "at": 13.8, "command": { "type": "line-order", "slot": "stern", "bollardId": "R_STERN", "crewId": "crew-rover" } },
+    { "at": 17.0, "command": { "type": "tighten-line", "ropeId": "rope-bow-1" } },
+    { "at": 18.0, "command": { "type": "settle", "reason": "standard-copy-check" } }
+  ]
+}

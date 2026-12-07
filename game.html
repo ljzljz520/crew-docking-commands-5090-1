@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靠泊口令 · 船员协作舱（双侧系缆桩渡口）</title>
+  <link rel="stylesheet" href="src/web/styles.css" />
+</head>
+<body>
+  <header class="game-header">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <span class="brand-mark">⚓</span>
+      <span class="title">靠泊口令 · 船员协作舱
+        <small id="headerScenario">双侧系缆桩渡口 · 风向换位</small>
+      </span>
+    </a>
+    <span class="spacer"></span>
+    <a class="btn sm" href="index.html">项目首页</a>
+    <a class="btn sm" href="regression.html">回归用例</a>
+    <button class="btn sm" id="pauseBtn" type="button">⏸ 暂停</button>
+    <button class="btn sm primary" data-action="restart" type="button">↻ 重开本局面</button>
+  </header>
+
+  <main class="game-grid">
+    <!-- 左列：渡口视图 + 事件日志 -->
+    <section class="view-card panel" data-acceptance="berth-view" data-testid="berth-view">
+      <div class="view-toolbar">
+        <strong style="font-size:13.5px">渡口俯视图</strong>
+        <span class="tag L">● 左泊位 berth-L</span>
+        <span class="tag R">● 右泊位 berth-R</span>
+        <span class="muted" style="font-size:12px">点击系缆桩直接下缆令 · 点击船员选中看可达圈 · 点击船首/尾 cleat 锁定缆位</span>
+      </div>
+      <div class="view-wrap" id="viewWrap">
+        <canvas id="berthCanvas" width="1040" height="700" aria-label="双侧系缆桩渡口俯视视图"></canvas>
+        <div class="hud wind" id="hudWind"></div>
+        <div class="hud phase" id="hudPhase"></div>
+        <div class="hud hint" id="hudHint">正在载入渡口……</div>
+        <div id="canvasTooltip"></div>
+      </div>
+    </section>
+
+    <section class="panel log-card" data-acceptance="event-log">
+      <div class="panel-head"><span class="dot"></span>口令与事件日志
+        <span class="spacer" style="flex:1"></span>
+        <span class="tag" id="logCount">0 条</span>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </section>
+
+    <!-- 右栏：船员协作舱 -->
+    <aside class="cabin" data-acceptance="crew-cabin" data-testid="crew-cabin">
+
+      <!-- 局面载入 -->
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>局面与输入副本</div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="scenarioSelect">选择渡口关卡（URL 参数 scenario 可直接指定）</label>
+            <select id="scenarioSelect"></select>
+          </div>
+          <div class="field">
+            <label>载入输入副本（确定性回放，可回看成绩单变化）</label>
+            <div id="copyList"></div>
+          </div>
+          <div class="field" style="margin-bottom:4px">
+            <label for="copyFile">或导入自己的输入副本 JSON（commands: [{at, command:{type,...}}]）</label>
+            <input type="file" id="copyFile" accept=".json,application/json" />
+          </div>
+          <div class="muted" id="copyLoadStatus" style="font-size:11.5px"></div>
+        </div>
+      </section>
+
+      <!-- 船员站位 -->
+      <section class="panel" data-acceptance="crew-stations">
+        <div class="panel-head"><span class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple)"></span>船员站位与可达性</div>
+        <div class="panel-body" id="crewList"></div>
+      </section>
+
+      <!-- 船控：减速 -->
+      <section class="panel" data-acceptance="ship-control" data-testid="ship-control">
+        <div class="panel-head"><span class="dot" style="background:var(--cyan)"></span>船控 · 减速与车钟（船侧指令通道）</div>
+        <div class="panel-body">
+          <div class="speed-readout">
+            <b id="speedValue">1.20</b><span class="unit">m/s 当前船速</span>
+            <span class="tgt">目标 <b id="targetValue" style="color:var(--muted);font-size:14px">1.20</b></span>
+          </div>
+          <div class="field">
+            <label for="throttleSlider">车钟目标船速（拖动实时改变；松手下发 throttle 口令）</label>
+            <input type="range" id="throttleSlider" min="0" max="2.4" step="0.05" value="1.2" />
+          </div>
+          <div class="btn-row">
+            <button class="btn cyan" id="brakeBtn" type="button">🛑 减速令（brake 0.5）</button>
+            <button class="btn" id="stopBtn" type="button">停车（目标 0）</button>
+            <button class="btn danger" id="earlyDepartBtn" type="button" title="演练：必要缆位未齐时尝试提前离位">⚠ 尝试提前离位</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 恢复处置建议 -->
+      <section class="panel" data-acceptance="recovery-advice">
+        <div class="panel-head"><span class="dot" style="background:var(--orange);box-shadow:0 0 8px var(--orange)"></span>风向换位处置（按船员可达位置）</div>
+        <div class="panel-body">
+          <div class="advice hold" id="adviceBox">
+            <div id="adviceText">风向未变，按原缆位作业即可。</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn green block" id="macroRecBtn" type="button">▶ 执行推荐处置（自动编排口令宏）</button>
+          </div>
+          <div class="btn-row" style="margin-top:7px">
+            <button class="btn cyan sm" id="macroSlackBtn" type="button">松缆重靠宏</button>
+            <button class="btn orange sm" id="macroStabBtn" type="button">补站稳船宏</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 缆绳指令快捷口令 -->
+      <section class="panel" data-acceptance="line-orders">
+        <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>缆绳指令（泊位通道）</div>
+        <div class="panel-body">
+          <div class="btn-row" style="margin-bottom:9px">
+            <button class="btn primary" id="orderBowBtn" type="button">
+              下首缆口令<span class="muted" id="rec-bow" style="font-size:11px;font-weight:500"></span>
+            </button>
+            <button class="btn primary" id="orderSternBtn" type="button">
+              下尾缆口令<span class="muted" id="rec-stern" style="font-size:11px;font-weight:500"></span>
+            </button>
+            <button class="btn orange" id="orderMidBtn" type="button">
+              下补横缆<span class="muted" id="rec-mid" style="font-size:11px;font-weight:500"></span>
+            </button>
+          </div>
+          <div class="muted" style="font-size:11.5px">
+            接缆成败取决于<b style="color:#cfe6f7">站位距离</b>（≤船员可达半径）、<b style="color:#cfe6f7">沿轴对位/艏摇时机</b>（窗口 3.2m）与<b style="color:#cfe6f7">船速</b>（≤0.8 可接，≤0.3 满分）。
+          </div>
+        </div>
+      </section>
+
+      <!-- 泊位侧撤回 -->
+      <section class="panel" data-acceptance="withdraw-lane" data-testid="withdraw-lane">
+        <div class="panel-head"><span class="dot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></span>泊位一侧 · 指令撤回</div>
+        <div class="panel-body" id="withdrawLane"></div>
+      </section>
+
+      <!-- 缆绳台账 -->
+      <section class="panel" data-acceptance="rope-ledger">
+        <div class="panel-head"><span class="dot"></span>缆绳身份台账（id 与所属泊位终身保留）</div>
+        <div class="panel-body" id="ropeLedger"></div>
+      </section>
+
+      <!-- 验收成绩单 -->
+      <section class="panel" id="scorecardPanel" data-acceptance="berthing-scorecard" data-testid="berthing-scorecard">
+        <div class="accept-ribbon"><span class="check">✓</span>验收区｜靠泊成绩单（必要缆位独立复算 · 实时刷新）</div>
+        <div style="padding:10px 14px 0">
+          <button class="btn gold block" id="settleBtn" type="button">核对所有必要缆位并结算</button>
+        </div>
+        <div id="scorecardBody"></div>
+      </section>
+
+      <p class="muted" style="font-size:11.5px;text-align:center;margin:2px 0 8px">
+        靠泊口令 v1.0 · 纯前端零依赖 · 回归电池见 <a href="regression.html">regression.html</a> 或 <code>npm test</code>
+      </p>
+    </aside>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="src/shared/core.js"></script>
+  <script src="src/shared/input-copies.js"></script>
+  <script src="src/web/render.js"></script>
+  <script src="src/web/game.js"></script>
+</body>
+</html>

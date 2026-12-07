@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靠泊口令 · 双侧系缆桩渡口</title>
+  <link rel="stylesheet" href="src/web/styles.css" />
+</head>
+<body>
+  <div class="home-wrap">
+    <div class="home-top">
+      <div class="brand">
+        <span class="brand-mark">⚓</span>
+        <div>
+          <h1>靠泊口令</h1>
+          <div class="sub">双泊位系缆桩渡口 · 航海口令模拟与验收型关卡 · v1.0</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="regression.html">回归用例图形页</a>
+        <a class="btn" href="game.html?scenario=early-departure-drill">提前离位演练</a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h2>打开带<span class="accent">双侧系缆桩</span>的渡口，<br />下达缆绳口令，当场读出靠泊成绩单。</h2>
+      <p class="lead">
+        主关卡《双侧系缆桩渡口 · 风向换位》：先在右侧首缆桩系紧首缆、左侧尾缆桩系紧尾缆；
+        t=12s 风向改变，规定事件“<b>首缆系紧后尾缆脱落</b>”触发——首缆 <code>rope-bow-1</code> 仍占用
+        <b>右泊位 R_BOW</b> 且身份不变，尾缆必须按船员可达位置选择
+        <b>松缆重靠</b>（陈岸可达新尾桩 R_STERN）或<b>补站稳船</b>（练习场景中先下 R_MID 补横缆再换位）。
+        接缆成败由站位、时机、船速三因素决定；完成靠泊必须核对全部必要缆位（首缆 + 尾缆）。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="game.html?scenario=dual-bollard-ferry-wind-shift">▶ 进入渡口 · 打开船员协作舱</a>
+        <a class="btn gold" href="game.html?copy=command-copy.standard-wind-shift">📋 直接回放规定局面输入副本（98 分 A）</a>
+        <a class="btn orange" href="game.html?copy=command-copy.practice-stabilize">🔀 试另一种情况：补站稳船（99 分 A）</a>
+      </div>
+      <div class="hero--meta">
+        <span>自检：<span id="homeRegBadge"><span class="tag">回归电池运行中……</span></span></span>
+        <span>零依赖纯前端 · 可离线打开 · 也可 <code>npm start</code> 起静态服务</span>
+        <span>Node 回归：<code>npm test</code>（10 个测试 / 11 项电池）</span>
+      </div>
+    </section>
+
+    <div class="home-grid">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>怎样打开船员协作舱并载入该局面（三步）</div>
+        <div class="panel-body">
+          <ol class="steps">
+            <li>
+              <b>启动入口（二选一）。</b><br />
+              方式 A（推荐）：在项目根目录运行 <code>npm start</code>（或 <code>node tools/serve.mjs</code>，也可用
+              <code>python3 -m http.server 8080</code>），浏览器打开
+              <code>http://localhost:8080/index.html</code>。<br />
+              方式 B（离线）：直接双击本文件 <code>index.html</code>——核心与三份输入副本都是经典脚本，无需构建、无需网络。
+            </li>
+            <li>
+              <b>进入船员协作舱。</b><br />
+              点击上方主按钮「进入渡口 · 打开船员协作舱」，或直接打开
+              <code>game.html?scenario=dual-bollard-ferry-wind-shift</code>。
+              页面左侧是带双侧 6 根系缆桩的渡口俯视图，右侧整栏就是<b>船员协作舱</b>：局面载入、船员站位、船控减速、
+              处置建议、缆令、泊位撤回、缆绳台账与金色验收成绩单。
+            </li>
+            <li>
+              <b>载入规定局面或输入副本。</b><br />
+              下拉框选择 <code>dual-bollard-ferry-wind-shift</code>（URL 默认即是）即自由游玩；
+              在「局面与输入副本」里点击三份副本按钮可确定性回放：
+              <b>标准风向换位</b>（松缆重靠，终卡 98/A）、<b>练习·补稳换位</b>（另一种处置，99/A）、
+              <b>提前离位</b>（必要缆位未齐，55/INCOMPLETE）。也可导入自己的副本 JSON，回看成绩单变化。
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>验收界面区域映射（验收时看这里）</div>
+        <div class="panel-body" style="padding-top:6px">
+          <table class="map">
+            <thead><tr><th>验收关注点</th><th>界面区域 / 入口</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>带双侧系缆桩的渡口可玩关卡</td>
+                <td><span class="region-pill">game.html → [data-acceptance=berth-view]</span><br />左侧 Canvas 俯视图：左泊位蓝、右泊位橙，6 桩 6 站位 3 船员</td>
+              </tr>
+              <tr>
+                <td>在视图里下达缆绳指令、控制减速</td>
+                <td><span class="region-pill">berth-view 点击桩位/cleat</span> + <span class="region-pill">ship-control</span> 车钟滑块/减速/停车</td>
+              </tr>
+              <tr>
+                <td>船员协作舱（站位、可达性、换位、处置）</td>
+                <td><span class="region-pill">[data-acceptance=crew-cabin]</span> 右侧整栏</td>
+              </tr>
+              <tr>
+                <td>只在泊位一侧撤回指令</td>
+                <td><span class="region-pill">[data-acceptance=withdraw-lane]</span> 泊位侧撤回列表；船侧车令不在此通道，已系紧缆令不可撤回</td>
+              </tr>
+              <tr>
+                <td><b>靠泊成绩单（验收主凭证）</b></td>
+                <td><span class="region-pill">[data-acceptance=berthing-scorecard]</span><br />右侧金色条「验收区｜靠泊成绩单」：总分/等级、必要缆位逐项核对、三因素条、60/20/20 分解、加减分、复盘曲线与历史轨迹</td>
+              </tr>
+              <tr>
+                <td>规定局面回归用例</td>
+                <td><a href="regression.html">regression.html</a>（11 项电池图形页）或 <code>npm test</code>（10 个 node:test）</td>
+              </tr>
+              <tr>
+                <td>输入副本试出另一种情况、回看成绩变化</td>
+                <td>协作舱「局面与输入副本」三张副本按钮 / <code>inputs/*.json</code> + <code>npm run replay -- inputs/xxx.json</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="home-grid">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>需求覆盖与玩法规则</div>
+        <div class="panel-body">
+          <ul class="feature-list">
+            <li>独立图形入口与独立回归页，打开即见双侧系缆桩渡口</li>
+            <li>风向改变后首缆身份/泊位不变、尾缆强制脱落并需换位</li>
+            <li>按船员可达位置二选一：松缆重靠 vs 先补横缆站稳船再换位</li>
+            <li>撤回通道仅限泊位侧在途缆令；缆绳 id 与所属泊位终身台账</li>
+            <li>接缆三因素：站位距离、沿轴对位+艏摇时机、船速窗口</li>
+            <li>放开过早立即失去约束，成绩单当场变为未完成</li>
+            <li>必要缆位台账（bow+stern）独立复算，与引擎状态解耦</li>
+            <li>三份输入副本：标准 98/A、练习补稳 99/A、提前离位 55/INCOMPLETE</li>
+            <li>成绩单含历史快照与 SVG 复盘曲线，可复盘结算口令</li>
+            <li>同一核心同时驱动浏览器与 Node 回归，零构建零依赖</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>命令行复核</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <p style="margin-top:0">
+            <code>npm test</code> — 运行独立回归用例（含规定局面事件顺序、身份/泊位、
+            独立复算一致性、撤回三规则、三因素、必要缆位门）。
+          </p>
+          <p>
+            <code>node tools/trace.mjs inputs/command-copy.standard-wind-shift.json</code> —
+            逐秒打印船位、风、绳状态、三因素与成绩单。
+          </p>
+          <p>
+            <code>npm run build:copies</code> — 由 <code>inputs/*.json</code> 重新生成浏览器内嵌副本
+            <code>src/shared/input-copies.js</code>（测试校验两者 deepEqual）。
+          </p>
+          <p class="muted" style="margin-bottom:0">
+            也可直接访问 <a href="regression.html">regression.html</a> 查看与 <code>runRegressionChecks()</code>
+            同一电池的 11 项图形化结果。
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <p class="muted" style="text-align:center;margin-top:26px;font-size:12px">
+      靠泊口令 Berthing Command · 纯静态站点 · 建议使用现代浏览器（Chrome/Edge/Firefox/Safari）
+    </p>
+  </div>
+
+  <script src="src/shared/core.js"></script>
+  <script src="src/shared/input-copies.js"></script>
+  <script>
+    (function () {
+      try {
+        var report = globalThis.BK.runRegressionChecks({ copies: globalThis.BK.INPUT_COPIES });
+        var badge = document.getElementById('homeRegBadge');
+        if (report.allPassed) {
+          badge.innerHTML = '<span class="reg-badge pass">✓ 回归电池 ' + report.passed + '/' + report.total + ' 全部通过</span>';
+        } else {
+          badge.innerHTML = '<span class="reg-badge fail">✕ 回归电池 ' + report.passed + '/' + report.total + ' 存在失败，详见回归页</span>';
+        }
+      } catch (err) {
+        document.getElementById('homeRegBadge').innerHTML =
+          '<span class="reg-badge fail">自检异常：' + String(err && err.message || err) + '</span>';
+      }
+    })();
+  </script>
+</body>
+</html>

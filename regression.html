@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靠泊口令 · 独立回归用例</title>
+  <link rel="stylesheet" href="src/web/styles.css" />
+</head>
+<body>
+  <header class="game-header">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <span class="brand-mark">🧪</span>
+      <span class="title">靠泊口令 · 独立回归用例
+        <small>同一核心电池 BK.runRegressionChecks（Node 测试与本页共用）</small>
+      </span>
+    </a>
+    <span class="spacer"></span>
+    <a class="btn sm" href="index.html">项目首页</a>
+    <a class="btn sm primary" href="game.html?scenario=dual-bollard-ferry-wind-shift">进入渡口关卡</a>
+  </header>
+
+  <main class="reg-wrap">
+    <section class="panel">
+      <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>回归电池结果</div>
+      <div class="panel-body">
+        <div class="reg-summary">
+          <span id="regBadge"><span class="tag">正在运行回归电池……</span></span>
+          <span class="muted" id="regMeta"></span>
+        </div>
+        <p class="muted" style="margin-top:0">
+          覆盖规定局面「首缆系紧后尾缆脱落」、缆绳身份与所属泊位、按可达位置的两条处置分支、
+          泊位侧撤回三规则、过早放开丢约束、接缆三因素、必要缆位独立复算一致性，以及三份输入副本与内嵌副本同步。
+          命令行等价运行：<code>npm test</code>（node:test，10 个测试文件用例）。
+        </p>
+        <div class="reg-list" id="regList"></div>
+      </div>
+    </section>
+
+    <div class="home-grid" style="margin-top:16px">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>命令行回归</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <p><code>npm test</code> 运行 <code>test/regression.berthing.test.js</code>，其中第 2 个用例直接断言本页同一电池全部通过。</p>
+          <p><code>npm run regression</code> 等价直接执行该测试文件。</p>
+          <p class="muted" style="margin-bottom:0">
+            副本一致性测试会读取 <code>inputs/*.json</code> 并与 <code>src/shared/input-copies.js</code> 的
+            <code>BK.INPUT_COPIES</code> 做 deepEqual；改动副本后请先 <code>npm run build:copies</code>。
+          </p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>规定局面速览</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <ul class="feature-list" style="grid-template-columns:1fr">
+            <li><a href="game.html?copy=command-copy.standard-wind-shift">标准副本回放</a>：98/A，松缆重靠，rope-bow-1 始终属 berth-R</li>
+            <li><a href="game.html?copy=command-copy.practice-stabilize">练习副本回放</a>：99/A，add-stabilizer + 陈岸换位</li>
+            <li><a href="game.html?copy=command-copy.early-departure">提前离位副本</a>：55/INCOMPLETE，独立复算与引擎一致</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="src/shared/core.js"></script>
+  <script src="src/shared/input-copies.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      var badge = document.getElementById('regBadge');
+      var meta = document.getElementById('regMeta');
+      var list = document.getElementById('regList');
+      try {
+        var report = globalThis.BK.runRegressionChecks({ copies: globalThis.BK.INPUT_COPIES });
+        badge.innerHTML = report.allPassed
+          ? '<span class="reg-badge pass">✓ ' + report.passed + ' / ' + report.total + ' 项全部通过</span>'
+          : '<span class="reg-badge fail">✕ ' + report.passed + ' / ' + report.total + ' 项通过，存在失败</span>';
+        meta.textContent = '核心版本 BK ' + (globalThis.BK.VERSION || '?') + ' · 确定性固定步长 0.1s';
+        list.innerHTML = report.results.map(function (r, i) {
+          return '<div class="reg-item ' + (r.ok ? 'pass' : 'fail') + '">' +
+            '<span class="reg-icon">' + (r.ok ? '✓' : '✕') + '</span>' +
+            '<div style="min-width:0"><div class="rname">' + (i + 1) + '. ' + esc(r.name) + '</div>' +
+            (r.detail ? '<div class="rdetail">' + esc(r.detail) + '</div>' : '') +
+            '</div></div>';
+        }).join('');
+      } catch (err) {
+        badge.innerHTML = '<span class="reg-badge fail">回归电池执行异常</span>';
+        list.innerHTML = '<div class="reg-item fail"><span class="reg-icon">!</span><div class="rdetail">' +
+          esc(err && err.stack || String(err)) + '</div></div>';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "berthing-command-dual-bollard-ferry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "靠泊口令：带双侧系缆桩的渡口关卡、船员协作舱、靠泊成绩单与独立回归用例",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/regression.berthing.test.js",
+    "start": "node tools/serve.mjs",
+    "replay": "node tools/replay.mjs",
+    "build:copies": "node tools/build-copies.mjs",
+    "regression": "node test/regression.berthing.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
