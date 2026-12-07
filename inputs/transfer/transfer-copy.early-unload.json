@@ -1,0 +1,39 @@
+{
+  "id": "transfer-copy.early-unload",
+  "title": "转船输入副本：早船提前卸货，接驳桥提前留空并赶上支线回航",
+  "scenarioId": "transfer-chess-midnight",
+  "description": "晨鸥号带货且有南岛支线联票旅客沈湾：默认 [1,10) 窗口下货物与旅客都赶不上 6:00 支线回航。船员安排提前卸货，靠桥 3 分钟即卸完，有效窗口缩为 [1,4)，货物 4:00 就绪、沈湾 4:00 下船，6:00 前完成接驳，货物与旅客均赶上支线。同时浮标记录卸货瞬间的所见所闻。",
+  "tags": ["transfer", "early-unload", "branch-return", "cargo"],
+  "commands": [
+    {
+      "at": 0.6,
+      "command": {
+        "id": "tcmd-unload-declare",
+        "type": "early-unload",
+        "shipId": "early"
+      }
+    },
+    {
+      "at": 3.2,
+      "command": {
+        "id": "tcmd-unload-buoy-seen",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 3.8,
+        "kind": "seen",
+        "note": "舷边看见最后一只货盘落地，接驳桥开始留空"
+      }
+    },
+    {
+      "at": 4.4,
+      "command": {
+        "id": "tcmd-unload-buoy-heard",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 4.2,
+        "kind": "heard",
+        "note": "听见支线检票铃响，沈湾一家已在接驳通道上"
+      }
+    }
+  ]
+}

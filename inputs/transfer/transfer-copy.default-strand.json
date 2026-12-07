@@ -1,0 +1,31 @@
+{
+  "id": "transfer-copy.default-strand",
+  "title": "转船输入副本：默认局面——早船占住唯一桥位，晚船联票旅客接不上末班",
+  "scenarioId": "transfer-chess-midnight",
+  "description": "船员不做任何调度干预的基准局面：早到船晨鸥号按计划 [1,10) 长占唯一靠桥位，晚到船夜鹭号只能 [10,17) 靠桥，空桥要到 17:00 才出现，晚船末班联票旅客走到接驳码头的截止时刻是 16:00，全部错过末班；早船南岛支线旅客也因 10:00 才下船而错过支线回航（6:00）。副本只含舷边浮标证据，用于与固定窗口、提前卸货两份副本对照后果。",
+  "tags": ["transfer", "baseline", "missed-last", "bridge-occupied"],
+  "commands": [
+    {
+      "at": 0.5,
+      "command": {
+        "id": "tcmd-default-buoy-1",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 1.1,
+        "kind": "seen",
+        "note": "晨鸥号按计划靠上唯一桥位，舷边看见吃水线压桥"
+      }
+    },
+    {
+      "at": 9.6,
+      "command": {
+        "id": "tcmd-default-buoy-2",
+        "type": "buoy-sighting",
+        "shipId": "late",
+        "at": 9.2,
+        "kind": "heard",
+        "note": "夜鹭号在港外鸣笛等待，桥位仍被晨鸥号占用"
+      }
+    }
+  ]
+}

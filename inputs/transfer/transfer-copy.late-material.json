@@ -1,0 +1,79 @@
+{
+  "id": "transfer-copy.late-material",
+  "title": "转船输入副本：《末班已走》材料在名册交付之后延迟送达一次",
+  "scenarioId": "transfer-chess-midnight",
+  "description": "验收者专用局面：船员先按固定窗口方案完成调度并交付下船名册；交付后窗口、联票终点、卸货安排全部封板，仅舷边浮标仍可追加。验收者随后把《末班已走》材料送入（只允许一次），系统回看各份作品的可修改余地：第二次送入必须被拒收并留下拒绝记录。",
+  "tags": ["transfer", "acceptance", "late-material", "amendability"],
+  "commands": [
+    {
+      "at": 0.5,
+      "command": {
+        "id": "tcmd-late-pin-early",
+        "type": "pin-window",
+        "shipId": "early",
+        "start": 1,
+        "end": 8
+      }
+    },
+    {
+      "at": 9.3,
+      "command": {
+        "id": "tcmd-late-pin-late",
+        "type": "pin-window",
+        "shipId": "late",
+        "start": 9,
+        "end": 15
+      }
+    },
+    {
+      "at": 9.7,
+      "command": {
+        "id": "tcmd-late-buoy",
+        "type": "buoy-sighting",
+        "shipId": "late",
+        "at": 9.4,
+        "kind": "seen",
+        "note": "夜鹭号按固定窗口靠桥，末班旅客列队下船"
+      }
+    },
+    {
+      "at": 11.0,
+      "command": {
+        "id": "tcmd-late-deliver",
+        "type": "deliver-roster",
+        "reason": "验收前置：交付下船名册"
+      }
+    },
+    {
+      "at": 13.5,
+      "command": {
+        "id": "tcmd-late-notice-1",
+        "type": "accept-late-material",
+        "noticeId": "notice-last-ferry-gone",
+        "arrivedAt": 19.0,
+        "note": "《末班已走》延迟送达：末班接驳船 18:00 离港"
+      }
+    },
+    {
+      "at": 14.2,
+      "command": {
+        "id": "tcmd-late-notice-2",
+        "type": "accept-late-material",
+        "noticeId": "notice-last-ferry-gone-duplicate",
+        "arrivedAt": 20.0,
+        "note": "重复补送，应被拒收"
+      }
+    },
+    {
+      "at": 15.0,
+      "command": {
+        "id": "tcmd-late-buoy-post",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 14.8,
+        "kind": "heard",
+        "note": "交付后复核仍可记录：听见港调广播末班离港钟声"
+      }
+    }
+  ]
+}

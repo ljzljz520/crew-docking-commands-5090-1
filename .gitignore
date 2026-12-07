@@ -23,3 +23,6 @@ __pycache__/
 *.log
 .env
 .env.*
+
+# 转船棋局：CLI 演示中途续演时生成的本地快照（金样在 artifacts/golden/ 入库）
+artifacts/handoff-snapshot.demo.json

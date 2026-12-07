@@ -1,0 +1,109 @@
+{
+  "id": "transfer-copy.handoff-midway",
+  "title": "转船输入副本：一次交付中途的交接包——可断点续演并核对动作不双算",
+  "scenarioId": "transfer-chess-midnight",
+  "description": "供船员从一次交付中途继续的交接输入：前半段固定晨鸥号窗口并提前卸货、记录浮标，中段改签夜鹭号顾潮的联票终点为北岛（仍走末班）、固定夜鹭号窗口并交付《联票旅客的下船名册》；交付后仍追加一条浮标证据，再由验收者送入一次《末班已走》延迟材料。全部指令带稳定 command id：快照断点续演、打乱重排或重复送入时，已生效动作绝不被算两次，最终名册与 artifacts/golden 金样逐字段一致。",
+  "tags": ["transfer", "handoff", "snapshot", "idempotent", "golden"],
+  "commands": [
+    {
+      "at": 0.3,
+      "command": {
+        "id": "tcmd-hand-pin-early",
+        "type": "pin-window",
+        "shipId": "early",
+        "start": 1,
+        "end": 9
+      }
+    },
+    {
+      "at": 0.7,
+      "command": {
+        "id": "tcmd-hand-unload",
+        "type": "early-unload",
+        "shipId": "early"
+      }
+    },
+    {
+      "at": 1.2,
+      "command": {
+        "id": "tcmd-hand-buoy-1",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 1.0,
+        "kind": "seen",
+        "note": "交接前一班船员所见：晨鸥号靠桥并启动提前卸货"
+      }
+    },
+    {
+      "at": 2.0,
+      "command": {
+        "id": "tcmd-hand-buoy-2",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 3.9,
+        "kind": "heard",
+        "note": "交接前一班船员所闻：货盘落地声与支线检票铃"
+      }
+    },
+    {
+      "at": 4.5,
+      "command": {
+        "id": "tcmd-hand-change",
+        "type": "change-destination",
+        "passengerId": "p-l-1",
+        "destinationId": "island-north",
+        "reason": "顾潮临时改往北岛会合，仍持末班联票"
+      }
+    },
+    {
+      "at": 6.0,
+      "command": {
+        "id": "tcmd-hand-pin-late",
+        "type": "pin-window",
+        "shipId": "late",
+        "start": 9,
+        "end": 15
+      }
+    },
+    {
+      "at": 9.2,
+      "command": {
+        "id": "tcmd-hand-buoy-3",
+        "type": "buoy-sighting",
+        "shipId": "late",
+        "at": 9.1,
+        "kind": "heard",
+        "note": "夜鹭号靠桥汽笛，晚船旅客开始下船"
+      }
+    },
+    {
+      "at": 12.0,
+      "command": {
+        "id": "tcmd-hand-deliver",
+        "type": "deliver-roster",
+        "reason": "交接节点：交付联票旅客的下船名册成品"
+      }
+    },
+    {
+      "at": 13.2,
+      "command": {
+        "id": "tcmd-hand-buoy-4",
+        "type": "buoy-sighting",
+        "shipId": "late",
+        "at": 13.0,
+        "kind": "seen",
+        "note": "交付后复核所见：接驳桥已留空，末班旅客沿通道走向码头"
+      }
+    },
+    {
+      "at": 19.2,
+      "command": {
+        "id": "tcmd-hand-late",
+        "type": "accept-late-material",
+        "noticeId": "notice-last-ferry-gone",
+        "arrivedAt": 19.2,
+        "note": "《末班已走》材料在末班 18:00 离港后延迟送达，仅一次"
+      }
+    }
+  ]
+}

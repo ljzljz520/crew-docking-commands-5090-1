@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靠泊口令 · 港口接驳旅客的转船棋局</title>
+  <link rel="stylesheet" href="src/web/styles.css" />
+  <link rel="stylesheet" href="src/web/transfer.css" />
+</head>
+<body>
+  <header class="game-header">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <span class="brand-mark">🧭</span>
+      <span class="title">转船棋局 · 港口接驳调度舱
+        <small id="headerScenario">唯一靠桥位 · 末班接驳船与支线回航</small>
+      </span>
+    </a>
+    <span class="spacer"></span>
+    <a class="btn sm" href="index.html">项目首页</a>
+    <a class="btn sm" href="transfer-regression.html">转船回归页</a>
+    <a class="btn sm" href="game.html?scenario=dual-bollard-ferry-wind-shift">靠泊口令关卡</a>
+    <button class="btn sm" id="pauseBtn" type="button">⏸ 暂停</button>
+    <button class="btn sm primary" data-action="restart" type="button">↻ 重开本棋局</button>
+  </header>
+
+  <main class="transfer-grid">
+    <!-- 左列：时间轴 + 日志 -->
+    <section class="panel" data-acceptance="transfer-timeline" data-testid="transfer-timeline">
+      <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>唯一靠桥位 · 靠岸窗口时间轴
+        <span class="spacer" style="flex:1"></span>
+        <span class="tag" id="hudTime"></span>
+        <span class="tag" id="hudPhase"></span>
+      </div>
+      <div class="panel-body">
+        <div class="timeline-wrap">
+          <canvas id="timelineCanvas" aria-label="转船棋局靠岸窗口时间轴"></canvas>
+        </div>
+        <div class="hud hint" id="hudHint" style="position:static;margin-top:8px"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <label class="speed-label">推演速度
+            <select id="speedSelect" class="speed-select">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <button class="btn cyan sm" id="recommendBtn" type="button">给出重排建议（空桥/截止时刻）</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel log-card" data-acceptance="transfer-log">
+      <div class="panel-head"><span class="dot"></span>调度口令与事件日志
+        <span class="spacer" style="flex:1"></span>
+        <span class="tag" id="logCount">0 条</span>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </section>
+
+    <!-- 右栏：转船调度舱 -->
+    <aside class="cabin">
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>局面与输入副本（可重排版本）</div>
+        <div class="panel-body">
+          <div id="copyList"></div>
+          <div class="field" style="margin:8px 0 4px">
+            <label for="copyFile">导入修改后的副本 JSON（打乱指令顺序亦可，按 at 排序 + commandId 去重）</label>
+            <input type="file" id="copyFile" accept=".json,application/json" />
+          </div>
+          <div class="muted" id="copyLoadStatus" style="font-size:11.5px"></div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn sm" id="exportBtn" type="button">⬇ 导出中途快照</button>
+            <label class="btn sm snapshot-label" for="snapshotFile">⬆ 导入快照续演</label>
+            <input type="file" id="snapshotFile" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-acceptance="pin-window" data-testid="pin-window">
+        <div class="panel-head"><span class="dot" style="background:var(--cyan)"></span>固定一班船的靠岸窗口（唯一桥位，冲突/到港前会被拒）</div>
+        <div class="panel-body" id="pinForms"></div>
+      </section>
+
+      <section class="panel" data-acceptance="boarding-manifest" data-testid="boarding-manifest">
+        <div class="panel-head"><span class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple)"></span>登船名单 · 换一张联票终点</div>
+        <div class="panel-body" id="manifestList"></div>
+      </section>
+
+      <section class="panel" data-acceptance="early-unload">
+        <div class="panel-head"><span class="dot" style="background:var(--orange);box-shadow:0 0 8px var(--orange)"></span>提前卸货（赶上支线回航）</div>
+        <div class="panel-body" id="unloadBox"></div>
+      </section>
+
+      <section class="panel" data-acceptance="buoy-evidence" data-testid="buoy-evidence">
+        <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>舷边浮标 · 保存复核时实际见到/听到的那一刻</div>
+        <div class="panel-body">
+          <form id="buoyForm" class="buoy-form">
+            <select id="buoyShip" required></select>
+            <input type="number" step="0.1" min="0" id="buoyAt" required title="那一刻的时刻 t" />
+            <select id="buoyKind">
+              <option value="seen">所见（亲眼）</option>
+              <option value="heard">所闻（亲耳）</option>
+            </select>
+            <input type="text" id="buoyNote" placeholder="那一刻看到/听到什么" maxlength="200" />
+            <button class="btn green sm" type="submit">系上浮标</button>
+          </form>
+          <div id="buoyList" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="rosterPanel" data-acceptance="disembark-roster" data-testid="disembark-roster">
+        <div class="accept-ribbon"><span class="check">✓</span>验收区｜联票旅客的下船名册（由联票终点 + 空桥时间独立复算）</div>
+        <div style="padding:10px 14px 0" class="btn-row">
+          <button class="btn gold" id="deliverBtn" type="button">交付《联票旅客的下船名册》</button>
+          <button class="btn danger sm" id="lateBtn" type="button">验收者送入《末班已走》（一次）</button>
+        </div>
+        <div id="rosterBody" style="padding:8px 14px 12px"></div>
+      </section>
+
+      <p class="muted" style="font-size:11.5px;text-align:center;margin:2px 0 8px">
+        转船棋局 BKT v1.0 · 与靠泊口令共用零依赖纯前端架构 · 回归见 <a href="transfer-regression.html">transfer-regression.html</a> 或 <code>npm test</code>
+      </p>
+    </aside>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="src/shared/transfer-core.js"></script>
+  <script src="src/shared/transfer-copies.js"></script>
+  <script src="src/web/transfer-render.js"></script>
+  <script src="src/web/transfer-game.js"></script>
+</body>
+</html>

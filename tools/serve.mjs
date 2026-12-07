@@ -44,6 +44,8 @@ server.listen(PORT, () => {
   console.log('靠泊口令 · 静态服务已启动');
   console.log(`  项目首页（图形入口）: http://localhost:${PORT}/index.html`);
   console.log(`  渡口关卡 / 船员协作舱: http://localhost:${PORT}/game.html?scenario=dual-bollard-ferry-wind-shift`);
-  console.log(`  回归用例图形页:       http://localhost:${PORT}/regression.html`);
+  console.log(`  转船棋局 / 调度舱:    http://localhost:${PORT}/transfer.html?scenario=transfer-chess-midnight`);
+  console.log(`  靠泊回归用例图形页:   http://localhost:${PORT}/regression.html`);
+  console.log(`  转船回归用例图形页:   http://localhost:${PORT}/transfer-regression.html`);
   console.log('按 Ctrl+C 停止。');
 });

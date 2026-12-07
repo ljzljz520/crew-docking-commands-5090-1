@@ -1,0 +1,51 @@
+{
+  "id": "transfer-copy.window-fix",
+  "title": "转船输入副本：船员在窗口固定两船靠岸窗口，留空接驳桥接上末班客",
+  "scenarioId": "transfer-chess-midnight",
+  "description": "船员直接在协作舱固定一班船的靠岸窗口：晨鸥号到港即固定为 [1,7)，夜鹭号到港（9:00）后固定为 [9,15)，两窗不冲突并留出自 7:00 的两趟空桥；晚船末班联票旅客 15:00 下船、17:00 前走到接驳码头，赶上 18:00 末班。舷边浮标保存固定窗口时实际看到与听到的一刻。",
+  "tags": ["transfer", "pin-window", "empty-bridge", "catch-last"],
+  "commands": [
+    {
+      "at": 0.4,
+      "command": {
+        "id": "tcmd-fix-pin-early",
+        "type": "pin-window",
+        "shipId": "early",
+        "start": 1,
+        "end": 7
+      }
+    },
+    {
+      "at": 9.3,
+      "command": {
+        "id": "tcmd-fix-pin-late",
+        "type": "pin-window",
+        "shipId": "late",
+        "start": 9,
+        "end": 15
+      }
+    },
+    {
+      "at": 1.4,
+      "command": {
+        "id": "tcmd-fix-buoy-seen",
+        "type": "buoy-sighting",
+        "shipId": "early",
+        "at": 1.0,
+        "kind": "seen",
+        "note": "窗口固定后晨鸥号准点靠桥，舷边看见首根缆绳挂桩"
+      }
+    },
+    {
+      "at": 9.6,
+      "command": {
+        "id": "tcmd-fix-buoy-heard",
+        "type": "buoy-sighting",
+        "shipId": "late",
+        "at": 9.2,
+        "kind": "heard",
+        "note": "听见夜鹭号车钟减速，桥位按时让出"
+      }
+    }
+  ]
+}

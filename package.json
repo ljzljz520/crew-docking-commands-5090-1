@@ -5,11 +5,14 @@
   "description": "靠泊口令：带双侧系缆桩的渡口关卡、船员协作舱、靠泊成绩单与独立回归用例",
   "type": "module",
   "scripts": {
-    "test": "node --test test/regression.berthing.test.js",
+    "test": "node --test \"test/*.test.js\"",
     "start": "node tools/serve.mjs",
     "replay": "node tools/replay.mjs",
     "build:copies": "node tools/build-copies.mjs",
-    "regression": "node test/regression.berthing.test.js"
+    "build:transfer": "node tools/build-transfer.mjs",
+    "build": "npm run build:copies && npm run build:transfer",
+    "transfer:replay": "node tools/transfer-replay.mjs",
+    "regression": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": ">=18"

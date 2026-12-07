@@ -19,6 +19,7 @@
       <div class="btn-row">
         <a class="btn" href="regression.html">回归用例图形页</a>
         <a class="btn" href="game.html?scenario=early-departure-drill">提前离位演练</a>
+        <a class="btn orange" href="transfer.html?scenario=transfer-chess-midnight">🧭 转船棋局调度舱</a>
       </div>
     </div>
 
@@ -36,10 +37,16 @@
         <a class="btn gold" href="game.html?copy=command-copy.standard-wind-shift">📋 直接回放规定局面输入副本（98 分 A）</a>
         <a class="btn orange" href="game.html?copy=command-copy.practice-stabilize">🔀 试另一种情况：补站稳船（99 分 A）</a>
       </div>
+      <div class="hero-actions" style="margin-top:12px">
+        <a class="btn primary" style="background:linear-gradient(135deg,#155e75,#0e7490);border-color:#67e8f988" href="transfer.html?scenario=transfer-chess-midnight">🧭 港口接驳旅客的转船棋局 · 进入调度舱</a>
+        <a class="btn" href="transfer.html?copy=transfer-copy.handoff-midway">📦 交接包副本（断点续演 · 对齐金样名册）</a>
+        <a class="btn" href="transfer-regression.html">转船回归图形页（12 项电池）</a>
+      </div>
       <div class="hero--meta">
-        <span>自检：<span id="homeRegBadge"><span class="tag">回归电池运行中……</span></span></span>
+        <span>靠泊自检：<span id="homeRegBadge"><span class="tag">回归电池运行中……</span></span></span>
+        <span>转船自检：<span id="homeTransferBadge"><span class="tag">转船电池运行中……</span></span></span>
         <span>零依赖纯前端 · 可离线打开 · 也可 <code>npm start</code> 起静态服务</span>
-        <span>Node 回归：<code>npm test</code>（10 个测试 / 11 项电池）</span>
+        <span>Node 回归：<code>npm test</code>（22 个 node:test，覆盖靠泊 11 项 + 转船 12 项电池）</span>
       </div>
     </section>
 
@@ -155,6 +162,70 @@
       </section>
     </div>
 
+    <h2 style="margin:30px 0 12px;font-size:20px">🧭 港口接驳旅客的转船棋局（同一工程的第二套调度引擎 BKT）</h2>
+    <div class="home-grid">
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>棋局规则与需求覆盖</div>
+        <div class="panel-body">
+          <ul class="feature-list">
+            <li>唯一靠桥位同时只容一船：早到船按计划长占桥位，晚到船持联票旅客被拖到错过末班</li>
+            <li>船员在调度舱直接固定一班船的靠岸窗口；桥位冲突、到港前固定一律拒令</li>
+            <li>登船名单换一张联票终点，后果由新终点（末班/支线）与空桥时间立即重算</li>
+            <li>舷边浮标保存复核时实际见到（seen）或听到（heard）的那一刻，任何阶段可追加</li>
+            <li>留空接驳桥可接末班客；早船提前卸货缩短窗口，货物与支线旅客赶上支线回航</li>
+            <li>《联票旅客的下船名册》交付即封板：窗口/终点/卸货锁定，仅浮标仍可追加</li>
+            <li>全部指令带 commandId：打乱重排或重复送入，已生效动作绝不被算两次</li>
+            <li>中途快照可导出/导入，从一次交付断点续演，结果与金样名册逐字段一致</li>
+            <li>《末班已走》材料只允许在名册交付后延迟送达一次，第二次拒收并留痕</li>
+            <li>源素材 <code>inputs/transfer/*.json</code>、金样 <code>artifacts/golden/</code> 与生成程序全部入库，可重排再演出</li>
+          </ul>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple)"></span>转船验收界面区域映射</div>
+        <div class="panel-body" style="padding-top:6px">
+          <table class="map">
+            <thead><tr><th>验收关注点</th><th>界面区域 / 入口</th></tr></thead>
+            <tbody>
+              <tr><td>窗口时间轴与空桥区间</td><td><a href="transfer.html">transfer.html</a> → <span class="region-pill">[data-acceptance=transfer-timeline]</span></td></tr>
+              <tr><td>固定一班船的靠岸窗口</td><td><span class="region-pill">[data-acceptance=pin-window]</span> 起止时刻表单，冲突/到港前拒令</td></tr>
+              <tr><td>登船名单与改签联票终点</td><td><span class="region-pill">[data-acceptance=boarding-manifest]</span> 逐旅客下拉改签</td></tr>
+              <tr><td>提前卸货赶支线回航</td><td><span class="region-pill">[data-acceptance=early-unload]</span> 一键安排，有效窗口实时缩短</td></tr>
+              <tr><td>舷边浮标所见/所闻证据</td><td><span class="region-pill">[data-acceptance=buoy-evidence]</span> 时刻 + 所见/所闻 + 备注</td></tr>
+              <tr><td>下船名册与可修改余地</td><td><span class="region-pill">[data-acceptance=disembark-roster]</span> 交付封板、延迟材料一次额度</td></tr>
+              <tr><td>中途继续 / 不双算核对</td><td>副本区「导出/导入快照」+ <code>npm run transfer:replay -- ... --snapshot</code></td></tr>
+              <tr><td>12 项转船回归电池</td><td><a href="transfer-regression.html">transfer-regression.html</a> 或 <code>npm test</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="home-grid">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>五份可重排转船输入副本（inputs/transfer/）</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <ul class="feature-list" style="grid-template-columns:1fr">
+            <li><a href="transfer.html?copy=transfer-copy.default-strand">default-strand</a>：默认占桥，晚船末班旅客 1 赶 4 误的基准后果</li>
+            <li><a href="transfer.html?copy=transfer-copy.window-fix">window-fix</a>：固定两船窗口留空桥，晚船末班旅客全部赶上</li>
+            <li><a href="transfer.html?copy=transfer-copy.early-unload">early-unload</a>：提前卸货，货物与支线旅客赶上 6:00 支线回航</li>
+            <li><a href="transfer.html?copy=transfer-copy.handoff-midway">handoff-midway</a>：交接包，断点续演对齐 artifacts 金样名册</li>
+            <li><a href="transfer.html?copy=transfer-copy.late-material">late-material</a>：名册交付后《末班已走》只送一次、二次拒收</li>
+          </ul>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>命令行复核（转船）</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <p><code>npm run build:transfer</code> — 由 <code>inputs/transfer/*.json</code> 生成内嵌副本、浏览器金样与
+            <code>artifacts/golden/roster.handoff-midway.json</code>。</p>
+          <p><code>npm run transfer:replay -- transfer-copy.default-strand</code> — 打印窗口、空桥、名册、浮标与可修改余地。</p>
+          <p><code>npm run transfer:replay -- transfer-copy.handoff-midway --snapshot</code> — 演示断点快照导出与续演。</p>
+          <p class="muted" style="margin-bottom:0">修改副本 JSON 后重新 build，再从 <code>transfer.html</code> 真实入口导入即可演出新作品；测试会强制校验内嵌副本与磁盘、重放名册与金样 deepEqual。</p>
+        </div>
+      </section>
+    </div>
+
     <p class="muted" style="text-align:center;margin-top:26px;font-size:12px">
       靠泊口令 Berthing Command · 纯静态站点 · 建议使用现代浏览器（Chrome/Edge/Firefox/Safari）
     </p>
@@ -162,19 +233,33 @@
 
   <script src="src/shared/core.js"></script>
   <script src="src/shared/input-copies.js"></script>
+  <script src="src/shared/transfer-core.js"></script>
+  <script src="src/shared/transfer-copies.js"></script>
+  <script src="src/shared/transfer-golden.js"></script>
   <script>
     (function () {
+      function setBadge(id, ok, passed, total, failText) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = ok
+          ? '<span class="reg-badge pass">✓ ' + passed + '/' + total + ' 全部通过</span>'
+          : '<span class="reg-badge fail">✕ ' + failText + '</span>';
+      }
       try {
         var report = globalThis.BK.runRegressionChecks({ copies: globalThis.BK.INPUT_COPIES });
-        var badge = document.getElementById('homeRegBadge');
-        if (report.allPassed) {
-          badge.innerHTML = '<span class="reg-badge pass">✓ 回归电池 ' + report.passed + '/' + report.total + ' 全部通过</span>';
-        } else {
-          badge.innerHTML = '<span class="reg-badge fail">✕ 回归电池 ' + report.passed + '/' + report.total + ' 存在失败，详见回归页</span>';
-        }
+        setBadge('homeRegBadge', report.allPassed, report.passed, report.total,
+          '靠泊电池 ' + report.passed + '/' + report.total + ' 存在失败，详见回归页');
       } catch (err) {
         document.getElementById('homeRegBadge').innerHTML =
           '<span class="reg-badge fail">自检异常：' + String(err && err.message || err) + '</span>';
+      }
+      try {
+        var tr = globalThis.BKT.runRegressionChecks({ copies: globalThis.BKT.INPUT_COPIES, golden: globalThis.BKT.GOLDEN_ROSTER });
+        setBadge('homeTransferBadge', tr.allPassed, tr.passed, tr.total,
+          '转船电池 ' + tr.passed + '/' + tr.total + ' 存在失败，详见转船回归页');
+      } catch (err) {
+        document.getElementById('homeTransferBadge').innerHTML =
+          '<span class="reg-badge fail">转船自检异常：' + String(err && err.message || err) + '</span>';
       }
     })();
   </script>

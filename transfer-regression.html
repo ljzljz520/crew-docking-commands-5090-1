@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靠泊口令 · 转船棋局独立回归用例</title>
+  <link rel="stylesheet" href="src/web/styles.css" />
+  <link rel="stylesheet" href="src/web/transfer.css" />
+</head>
+<body>
+  <header class="game-header">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <span class="brand-mark">🧪</span>
+      <span class="title">转船棋局 · 独立回归用例
+        <small>同一核心电池 BKT.runRegressionChecks（Node 测试与本页共用）</small>
+      </span>
+    </a>
+    <span class="spacer"></span>
+    <a class="btn sm" href="index.html">项目首页</a>
+    <a class="btn sm primary" href="transfer.html?scenario=transfer-chess-midnight">进入转船调度舱</a>
+  </header>
+
+  <main class="reg-wrap">
+    <section class="panel">
+      <div class="panel-head"><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>转船回归电池结果</div>
+      <div class="panel-body">
+        <div class="reg-summary">
+          <span id="regBadge"><span class="tag">正在运行转船回归电池……</span></span>
+          <span class="muted" id="regMeta"></span>
+        </div>
+        <p class="muted" style="margin-top:0">
+          覆盖唯一桥位冲突、早船占位晚船错过末班、固定窗口留空桥接末班、提前卸货赶支线回航、
+          改签联票终点重算、舷边浮标所见/所闻幂等、commandId 去重不双算、名册封板与可修改余地、
+          《末班已走》延迟送达一次、快照断点续演与金样名册逐字段一致。
+          命令行等价运行：<code>npm test</code>（node:test，含本电池对应的独立用例文件）。
+        </p>
+        <div class="reg-list" id="regList"></div>
+      </div>
+    </section>
+
+    <div class="home-grid" style="margin-top:16px">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>命令行复核</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <p><code>npm test</code> 同时运行靠泊口令与转船棋局两套 node:test。</p>
+          <p><code>npm run build:transfer</code> 由 <code>inputs/transfer/*.json</code> 重新生成浏览器内嵌副本
+            <code>src/shared/transfer-copies.js</code> 与金样 <code>artifacts/golden/roster.handoff-midway.json</code>；
+            测试会校验内嵌副本与磁盘 JSON deepEqual、重放名册与金样逐字段一致。</p>
+          <p><code>npm run transfer:replay -- transfer-copy.handoff-midway --snapshot</code>
+            演示在一次交付中途导出快照、再从快照导入续演。</p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>转船副本速览</div>
+        <div class="panel-body" style="font-size:13px;color:#cfe6f7">
+          <ul class="feature-list" style="grid-template-columns:1fr">
+            <li><a href="transfer.html?copy=transfer-copy.default-strand">默认局面</a>：晚船末班旅客被桥位拖到错过（1 赶 4 误）</li>
+            <li><a href="transfer.html?copy=transfer-copy.window-fix">固定窗口</a>：留空接驳桥，晚船末班旅客全部赶上</li>
+            <li><a href="transfer.html?copy=transfer-copy.early-unload">提前卸货</a>：货物与支线旅客赶上支线回航</li>
+            <li><a href="transfer.html?copy=transfer-copy.handoff-midway">交接包</a>：断点续演、不双算，对齐金样名册</li>
+            <li><a href="transfer.html?copy=transfer-copy.late-material">延迟材料</a>：《末班已走》交付后只送一次</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="src/shared/transfer-core.js"></script>
+  <script src="src/shared/transfer-copies.js"></script>
+  <script src="src/shared/transfer-golden.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      var badge = document.getElementById('regBadge');
+      var meta = document.getElementById('regMeta');
+      var list = document.getElementById('regList');
+      try {
+        var report = globalThis.BKT.runRegressionChecks({ copies: globalThis.BKT.INPUT_COPIES, golden: globalThis.BKT.GOLDEN_ROSTER });
+        badge.innerHTML = report.allPassed
+          ? '<span class="reg-badge pass">✓ ' + report.passed + ' / ' + report.total + ' 项全部通过</span>'
+          : '<span class="reg-badge fail">✕ ' + report.passed + ' / ' + report.total + ' 项通过，存在失败</span>';
+        meta.textContent = '核心版本 BKT ' + (globalThis.BKT.VERSION || '?') + ' · 确定性固定步长 ' + globalThis.BKT.STEP;
+        list.innerHTML = report.results.map(function (r, i) {
+          return '<div class="reg-item ' + (r.ok ? 'pass' : 'fail') + '">' +
+            '<span class="reg-icon">' + (r.ok ? '✓' : '✕') + '</span>' +
+            '<div style="min-width:0"><div class="rname">' + (i + 1) + '. ' + esc(r.name) + '</div>' +
+            (r.detail ? '<div class="rdetail">' + esc(r.detail) + '</div>' : '') +
+            '</div></div>';
+        }).join('');
+      } catch (err) {
+        badge.innerHTML = '<span class="reg-badge fail">转船回归电池执行异常</span>';
+        list.innerHTML = '<div class="reg-item fail"><span class="reg-icon">!</span><div class="rdetail">' +
+          esc(err && err.stack || String(err)) + '</div></div>';
+      }
+    })();
+  </script>
+</body>
+</html>
